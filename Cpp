@@ -44,7 +44,7 @@ class Client :public Person{
     // Print person details with client ID
     void displayClient(){
         Person::display();
-        cout<<"CLIENIT ID: "<<clientId<<endl;
+        cout<<"CLIENT ID: "<<clientId<<endl;
     }
     
     // Return the client ID
@@ -53,7 +53,7 @@ class Client :public Person{
     }
 };
 
-//class for manager
+// Class for job details
 class Worker{
     private:
     string position;
@@ -239,7 +239,7 @@ int main(){
     // create car objects
     Car cr1("ARO-100", "Ford", "Taurus", 2024, 250, true);
     Car cr2("ABC-200", "Hyundai", "Elantra", 2023, 120, true);
-    Car cr3("DHB-300", "Honda", "Acord", 2024, 150, false);
+    Car cr3("DHB-300", "Honda", "Accord", 2024, 150, false);
 
     // Add cars to the agency array
     ag.addCar(cr1);
