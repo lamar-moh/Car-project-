@@ -1,0 +1,304 @@
+#include <iostream>
+using namespace std;
+// Base class for personal information
+class Person{
+    private:
+    string name;
+    string surname;
+    int age;
+    public:
+    Person(string n="", string s="", int a=0){
+        name=n;
+        surname=s;
+        age=a;
+    }
+    // Print basic person details
+    void display(){
+        cout<<"NAME: "<<getName()<<endl;
+        cout<<"SURNAME: "<<getSurname()<<endl;
+        cout<<"AGE: "<<age<<endl;
+    }
+    // Return the first name
+    string getName(){
+        return name;
+    }
+    
+    // Return the last name
+    string getSurname(){
+        return surname;
+    }
+
+};
+
+// Client inherits from Person 
+class Client :public Person{
+    private:
+    int clientId;
+    public:
+    
+    // Call the Person constructor and add the client ID
+    Client(string n="", string s="", int a=0,int id=0):Person(n,s,a){
+        clientId=id;
+    }
+    
+    // Print person details with client ID
+    void displayClient(){
+        Person::display();
+        cout<<"CLIENIT ID: "<<clientId<<endl;
+    }
+    
+    // Return the client ID
+    int getId(){
+        return clientId;
+    }
+};
+
+//class for manager
+class Worker{
+    private:
+    string position;
+    double salary;
+    public:
+    Worker(string p="",double sal=0){
+        position=p;
+        salary=sal;
+    }
+    void displayWorker(){
+        cout<<"POSITION: "<<position<<endl;
+        cout<<"SALARY: "<<salary<<endl;
+    }
+
+};
+
+//Employee multiple inheritance with person and worker
+class Employee :public Person, public Worker{
+  public:
+  //call both person and worker constructors
+  Employee(string n="", string s="", int a=0,string p="",double sal=0):Person(n,s,a), Worker(p,sal){
+  }
+  void displayEmployee(){
+      //from Person
+      display();
+      
+      //from Worker
+      displayWorker();
+  }
+};
+
+class Car{
+    private:
+    string licensePlate;
+    string brand;
+    string model;
+    int year;
+    double dailyPrice;
+    bool available;
+    
+    public:
+    //set all car details 
+    Car(string lp="",string br="",string mo="",int y=0,double d=0, bool a=false){
+        licensePlate=lp;
+        brand=br;
+        model=mo;
+        year=y;
+        dailyPrice=d;
+        available=a;
+    }
+    //print car details and show is available or not
+    void display(){
+        cout<<"LICENSE PLATE: "<<licensePlate<<endl;
+        cout<<"BRAND: "<<brand<<endl;
+        cout<<"MODEL: "<<model<<endl;
+        cout<<"YEAR: "<<year<<endl;
+        cout<<"DAILY PRICE: "<<dailyPrice<<endl;
+        if(available){
+            cout<<"AVAILABLE!"<<endl;
+        }else{
+            cout<<"NOT AVAILABLE!"<<endl;
+        }
+    }
+    //return true if we can rent the car
+    bool isAvailable(){
+        return available;
+    }
+    
+    //change the car status
+    void setAvailability(bool a){
+        available=a;
+    }
+    //return the price
+    double getPricePerDay()const{
+        return dailyPrice;
+    }
+    //return the car license Plate
+    string getLicensePlate()const{
+        return licensePlate;
+    }
+    
+    // to check if two cars have the same plate
+    bool operator==(const Car& other){
+        if(getLicensePlate()==other.getLicensePlate()){
+            return true;
+        }else{
+            return false;
+        }
+    }
+    // to compare daily prices
+    bool operator<(const Car& other){
+        if(getPricePerDay()< other.getPricePerDay()){
+            return true;
+        }else{
+            return false;
+        }
+    }
+
+};
+
+class Agency{
+    private:
+    string agencyName;
+    string address;
+    Car cars[50];
+    Client clients[50];
+    Employee employees[10];
+    int carCount, clientCount, employeeCount;
+    public:
+    //Initialize agency name,address and set counters to 0
+    Agency(string ag="", string ad=""){
+        agencyName=ag;
+        address=ad;
+        carCount=0;
+        clientCount=0;
+        employeeCount=0;
+    }
+    //add a new car to the array
+    void addCar(Car c){
+        if(carCount<50){
+            cars[carCount]=c;
+            carCount++;
+        }else{
+            cout<<"ERROR! cannot add more.."<<endl;
+        }
+    }
+    //add new client to the array 
+    void addClient(Client c){
+        if(clientCount< 50){
+            clients[clientCount]=c;
+            clientCount++;
+        }else{
+            cout<<"ERROR! cannot add more.."<<endl;
+        }
+    }
+    //add new employee to the array
+    void addEmployee(Employee e){
+        if(employeeCount<10){
+            employees[employeeCount]=e;
+            employeeCount++;
+        }else{
+            cout<<"ERROR! cannot add more.."<<endl;
+        }
+    }
+    
+    // Loop for cars and show only the available 
+    void showAvailableCars(){
+        for(int i=0;i<carCount;i++){
+            if(cars[i].isAvailable()){
+                cars[i].display();
+                cout<<"-------"<<endl;
+            }
+        }
+    }
+    
+    //for rent a car
+    void processRental(Client client, Car &car){
+        if(car.isAvailable()){
+            cout<<"**Rental processed successfully for 5 days**"<<endl;
+            cout<<"-CLIENT DETAILS "<<endl;
+            client.displayClient();
+            cout<<"-CAR DETAILS "<<endl;
+            car.display();
+            cout<<"RYALS: "<<car.getPricePerDay()*5<<endl; // Calculate total price
+            car.setAvailability(false); // Mark the passed car as rented
+            
+            // find the car in the agency array and update it 
+            for(int i=0;i<carCount; i++){
+                if(cars[i]==car){
+                    cars[i].setAvailability(false);
+                    break;
+                }
+            }
+        }else{
+            cout<<"The car is not available.."<<endl;
+        }
+    }
+};
+
+int main(){
+    // Initialize the agency
+    Agency ag("Al-Qassim", "Al-Qassim Agency");
+
+    // create car objects
+    Car cr1("ARO-100", "Ford", "Taurus", 2024, 250, true);
+    Car cr2("ABC-200", "Hyundai", "Elantra", 2023, 120, true);
+    Car cr3("DHB-300", "Honda", "Acord", 2024, 150, false);
+
+    // Add cars to the agency array
+    ag.addCar(cr1);
+    ag.addCar(cr2);
+    ag.addCar(cr3);
+
+    // create client and employee objects
+    Client cl1("Arob", "Alaqel", 20, 1001);
+    Employee emp1("Lamar", "Alfayez", 21, "Manager", 9000);
+
+    // add client and employee to the agency
+    ag.addClient(cl1);
+    ag.addEmployee(emp1);
+
+    cout << "============== CAR RENTAL ==============" << endl;
+    cout<<endl;
+    // employee multiple inheritance
+    cout << "*  Employee Details  *" << endl;
+    emp1.displayEmployee(); 
+    cout << "*****************************************" << endl;
+    cout<<endl;
+    
+    // Test available cars
+    cout << "*   Available Cars   *" << endl;
+    ag.showAvailableCars();
+    cout << "*****************************************"<< endl;
+    cout<<endl;
+    
+    // Test rental process pass by reference
+    cout << "* Processing Rental for Client ID: " << cl1.getId() << " *" << endl;
+    ag.processRental(cl1, cr1); 
+    cout << endl;
+    cout << "*****************************************"<< endl;
+    cout<<endl;
+    
+    // Test available cars after rental (first car should disappear)
+    cout << "* Available Cars After Rental *" << endl;
+    ag.showAvailableCars();
+    cout << "*****************************************"<< endl;
+    cout<<endl;
+
+    // Test operator overloading <
+    cout << "* Testing Operator Overloading *" << endl;
+    if (cr2 < cr1) {
+        cout <<"Taurus is expensive more than Elantra"<< endl;
+    }else{
+        cout<<"Elantra is expensive more than Taurus"<<endl;
+    }
+    
+    // Test operator overloading ==
+    if(cr1==cr2){
+        cout<<"Both cars have the same license Plate !"<<endl;
+    }else{
+        cout<<"Both cars are different license Plate !"<<endl;
+    }
+    cout<<endl;
+    cout << "============ END THE PROJECT ============" << endl;
+
+
+    return 0;
+}
