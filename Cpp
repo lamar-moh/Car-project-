@@ -232,7 +232,6 @@ class Agency{
         }
     }
 };
-
 int main(){
     // Initialize the agency
     Agency ag("Al-Qassim", "Al-Qassim Agency");
